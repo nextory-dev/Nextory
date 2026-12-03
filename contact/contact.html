@@ -260,9 +260,9 @@
 
     <!-- 코어 라이브러리 -->
     <!-- 코어 라이브러리 -->
-    <script type="module" crossorigin src="/assets/footer-BtJojIUH.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/footer-Do2gtNr3.css">
-    <link rel="stylesheet" crossorigin href="/assets/contact-CIXG6VTq.css">
+    <script type="module" crossorigin src="/assets/footer-M5xwtk-x.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/footer-D7CrEo72.css">
+    <link rel="stylesheet" crossorigin href="/assets/contact-DeMEBIo_.css">
   </head>
   <body>
     <!-- partial:header:start -->
@@ -511,6 +511,9 @@
               <span class="sub">02-6953-4490</span>
               <span class="title ms-4">팩스.</span>
               <span class="sub">02-786-4490</span>
+              <br />
+              <span class="title">이메일.</span>
+              <a class="sub text-decoration-underline" href="mailto:sales@nextory.co.kr">sales@nextory.co.kr</a>
             </div>
             <div class="footer-copyright">
               <span>Copyright© NEXTORY Co.,Ltd. All Rights Reserved.</span>
@@ -542,7 +545,8 @@
       <div id="contact-dialog-icon" class="contact-dialog__icon" aria-hidden="true">!</div>
       <h2 id="contact-dialog-title">안내</h2>
       <p id="contact-dialog-message"></p>
-      <a id="contact-dialog-phone" class="contact-dialog__phone" href="tel:0269534490" hidden>전화 문의하기 · 02-6953-4490</a>
+      <a id="contact-dialog-email" class="contact-dialog__contact-link" href="mailto:sales@nextory.co.kr" hidden>이메일 문의하기 · sales@nextory.co.kr</a>
+      <a id="contact-dialog-phone" class="contact-dialog__contact-link" href="tel:0269534490" hidden>전화 문의하기 · 02-6953-4490</a>
       <div class="contact-dialog__actions">
         <button id="contact-dialog-cancel" class="contact-dialog__cancel" type="button" hidden>취소</button>
         <button id="contact-dialog-ok" class="contact-dialog__ok" type="button" autofocus>확인</button>
@@ -563,13 +567,14 @@
           resolveConfirmation = null;
           if (resolve) resolve(dialog.returnValue === "confirm");
         });
-        function showNotice(message, kind = "warning", showPhone = false) {
+        function showNotice(message, kind = "warning", showContactLinks = false) {
           document.getElementById("contact-dialog-title").textContent = {
             success: "전송 완료", error: "전송 실패", warning: "확인해 주세요", confirm: "문의 메일 전송",
           }[kind];
           document.getElementById("contact-dialog-message").textContent = message;
           document.getElementById("contact-dialog-icon").textContent = kind === "success" ? "✓" : "!";
-          document.getElementById("contact-dialog-phone").hidden = !showPhone;
+          document.getElementById("contact-dialog-email").hidden = !showContactLinks;
+          document.getElementById("contact-dialog-phone").hidden = !showContactLinks;
           dialog.dataset.kind = kind;
           dialog.returnValue = "";
           dialogCancel.hidden = kind !== "confirm";
@@ -658,10 +663,13 @@
               const message = "문의 메일이 전송되었습니다. 담당자가 확인 후 연락드리겠습니다.";
               showNotice(message, "success");
             } catch (error) {
-              const message = error === timeoutError
-                ? "응답이 지연되어 문의 메일의 전송 결과를 확인하지 못했습니다. 02-6953-4490으로 유선 문의해 주세요. 중복 접수를 피하려면 재전송 전에 접수 여부를 확인해 주세요. 입력 내용은 현재 화면에 유지됩니다."
-                : "메일 전송에 실패했습니다. 02-6953-4490으로 유선 문의해 주세요. 문의가 정상 접수되지 않았으며, 입력 내용은 현재 화면에 유지됩니다.";
-              showNotice(message, error === timeoutError ? "warning" : "error", true);
+              const timedOut = error === timeoutError;
+              const status = timedOut
+                ? "응답이 지연되어 문의 메일의 전송 결과를 확인하지 못했습니다."
+                : "시스템 이상으로 문의 양식을 일시적으로 이용할 수 없습니다.";
+              const contact = "sales@nextory.co.kr로 직접 이메일을 보내거나 02-6953-4490으로 전화해 주세요.";
+              const nextStep = timedOut ? " 중복 접수를 피하려면 재전송 전에 접수 여부를 확인해 주세요." : "";
+              showNotice(`${status} ${contact}${nextStep} 입력 내용은 현재 화면에 유지됩니다.`, timedOut ? "warning" : "error", true);
             } finally {
               clearTimeout(timer);
               sending = false;
