@@ -48,10 +48,11 @@ for (const [name, send] of [
   test(`${name}: 실패 안내와 입력 보존, 재시도 가능`, async () => {
     const ui = setup(send);
     ui.click(); await flush();
-    assert.match(ui.alerts.at(-1) ?? '', /실패/);
-    assert.match(ui.alerts.at(-1), /02-6953-4490으로 유선 문의해 주세요/);
+    assert.match(ui.alerts.at(-1) ?? '', /시스템 이상으로 문의 양식을 일시적으로 이용할 수 없습니다/);
+    assert.match(ui.alerts.at(-1), /sales@nextory\.co\.kr.*02-6953-4490/);
     assert.equal(ui.get('contact-dialog').open, true);
     assert.equal(ui.get('contact-dialog').dataset.kind, 'error');
+    assert.equal(ui.get('contact-dialog-email').hidden, false);
     assert.equal(ui.get('contact-dialog-phone').hidden, false);
     ui.get('contact-dialog-ok').onclick();
     assert.equal(ui.get('contact-dialog').open, false);
@@ -62,7 +63,7 @@ for (const [name, send] of [
 test('SDK 로드 실패도 사용자에게 안내', async () => {
   const ui = setup(undefined, { missingSDK: true });
   ui.click(); await flush();
-  assert.match(ui.alerts.at(-1) ?? '', /실패/);
+  assert.match(ui.alerts.at(-1) ?? '', /시스템 이상으로 문의 양식을 일시적으로 이용할 수 없습니다/);
 });
 test('전송 중 중복 요청 방지 및 성공 안내', async () => {
   let resolve;
@@ -76,6 +77,7 @@ test('전송 중 중복 요청 방지 및 성공 안내', async () => {
   assert.match(ui.alerts.at(-1), /전송되었습니다/);
   assert.equal(ui.get('contact-dialog').open, true);
   assert.equal(ui.get('contact-dialog').dataset.kind, 'success');
+  assert.equal(ui.get('contact-dialog-email').hidden, true);
   assert.equal(ui.get('contact-dialog-phone').hidden, true);
   assert.equal(ui.get('send-btn').disabled, false);
 });
@@ -84,6 +86,7 @@ test('응답 지연은 결과 미확인으로 안내하고 늦은 성공으로 �
   const ui = setup(() => new Promise(r => { resolve = r; }));
   ui.click(); await flush(); ui.timeout(); await flush();
   assert.match(ui.alerts.at(-1) ?? '', /확인하지 못했습니다/);
+  assert.equal(ui.get('contact-dialog-email').hidden, false);
   assert.equal(ui.get('send-btn').disabled, false);
   resolve({ status: 200, text: 'OK' }); await flush();
   assert.equal(ui.alerts.length, 2);
@@ -100,6 +103,7 @@ test('필수 입력 누락은 안내 팝업을 표시하고 전송하지 않음'
   ui.click(); await flush();
   assert.equal(ui.get('contact-dialog').open, true);
   assert.equal(ui.get('contact-dialog').dataset.kind, 'warning');
+  assert.equal(ui.get('contact-dialog-email').hidden, true);
   assert.equal(ui.get('contact-dialog-phone').hidden, true);
   assert.equal(ui.alerts.at(-1), '기업/기관명을 입력해주세요.');
 });
@@ -107,7 +111,7 @@ test('dialog 미지원 환경에서도 실패 안내를 기본 alert으로 표�
   const ui = setup(() => Promise.reject({ status: 412, text: 'SMTP: Invalid login: Auth Fail' }));
   ui.get('contact-dialog').showModal = undefined;
   ui.click(); await flush();
-  assert.match(ui.alerts.at(-1), /02-6953-4490으로 유선 문의해 주세요/);
+  assert.match(ui.alerts.at(-1), /sales@nextory\.co\.kr.*02-6953-4490/);
   assert.equal(ui.get('send-btn').disabled, false);
 });
 

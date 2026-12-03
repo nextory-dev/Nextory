@@ -56,6 +56,11 @@
           color: #fff;
           font-size: 1rem;
         }
+
+        a.sub {
+          text-decoration-skip-ink: none;
+          white-space: nowrap;
+        }
       }
       .footer-copyright {
         > span {
